@@ -7,23 +7,15 @@ public class JumpManController : MonoBehaviour
     [SerializeField] private float _speed = 5f;
     [SerializeField] private float  _jumpForce = 5f;
    
-    
-    public float _health = 1f;
-    
     private bool _isGrounded;
-    private bool _isClimbing;
     private bool _facingRight = true;
-    private float _gravity;
-    
     private Animator _animator;
     private Rigidbody2D _rb;
     private EnnemiesController _ennemies;
-   
-    
-
     private Vector2 _movement;
     
-   
+    public float _health = 1f;
+    
     private void Start() {
         _rb = GetComponent<Rigidbody2D>();
         _animator = GetComponent<Animator>();
@@ -33,7 +25,7 @@ public class JumpManController : MonoBehaviour
 
     private void Update() {
         _movement.y = Input.GetAxisRaw("Vertical");
-        _movement.x = Input.GetAxisRaw("Horizontal");
+        
         if (_movement.x < 0 && _facingRight)
         {
             Flip();
@@ -42,12 +34,8 @@ public class JumpManController : MonoBehaviour
         {
             Flip();
         }
-       
         
-        float h  = Input.GetAxis("Horizontal");
-        float v = Input.GetAxis("Vertical");
-        
-        _rb.linearVelocity = new Vector2(h * _speed, _rb.linearVelocityY);
+        _rb.linearVelocity = new Vector2(_movement.x * _speed, _rb.linearVelocityY);
         if (_rb.linearVelocityX > 0.1f && _isGrounded)
         {
             _animator.SetBool("isWalking", true);
@@ -61,13 +49,14 @@ public class JumpManController : MonoBehaviour
             _animator.SetBool("isWalking", false);
         }
         
-
         if (_isGrounded)
         {
             Jump();
+            _movement.x = Input.GetAxisRaw("Horizontal");
         }
         else
         {
+            
             _animator.SetBool("isJumping", false);
         }
         
@@ -76,14 +65,9 @@ public class JumpManController : MonoBehaviour
             Death();
         }
         
-        if (_isClimbing)
-        {
-            _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, _movement.y * _speed);
-        }
-        _rb.gravityScale = _isClimbing ? 0f : _gravity;
-
     }
 
+  
     private void Jump() {
         
             if (Input.GetKeyDown(KeyCode.Space))
@@ -92,43 +76,11 @@ public class JumpManController : MonoBehaviour
                 _animator.SetBool("isJumping", true);
                 _animator.SetBool("isWalking", false);
                 _isGrounded = false;
+                
             }
             
             
     }
-    /*private void CheckCollision()
-    {
-        _isGrounded = false;
-        _isClimbing = false;
-
-        float skinWidth = 0.1f;
-
-        Vector2 size = boxCollider.bounds.size;
-        size.y += skinWidth;
-        size.x /= 2f;
-
-        int amount = Physics2D.OverlapBoxNonAlloc(transform.position, size, 0f, overlaps);
-
-        for (int i = 0; i < amount; i++)
-        {
-            if (overlaps[i] == boxCollider) continue;
-
-            GameObject hit = overlaps[i].gameObject;
-
-            if (hit.layer == LayerMask.NameToLayer("Ground"))
-            {
-                bool isBelow = overlaps[i].bounds.max.y <= boxCollider.bounds.min.y + skinWidth;
-
-                if (isBelow) _isGrounded = true;
-
-                Physics2D.IgnoreCollision(overlaps[i], boxCollider, !isBelow);
-            }
-            else if (hit.layer == LayerMask.NameToLayer("Ladder"))
-            {
-                _isClimbing = true;
-            }
-        }
-    }*/
     private void OnCollisionEnter2D(Collision2D collision) {
         if (collision.gameObject.CompareTag("Ground"))
         {
@@ -163,5 +115,5 @@ public class JumpManController : MonoBehaviour
         
         _facingRight = !_facingRight;
     }
-   
+    
 }

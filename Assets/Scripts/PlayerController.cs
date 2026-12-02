@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlayerController : MonoBehaviour
 {
@@ -18,5 +19,11 @@ public class PlayerController : MonoBehaviour
         Vector3 movement = new Vector3(h, 0f, v).normalized;
         
         _rb.linearVelocity = movement * _speed;
+    }
+    private void OnTriggerStay(Collider collision) {
+        if (collision.gameObject.CompareTag("Arcade") && Input.GetKey(KeyCode.E) )
+        {
+                SceneManager.LoadScene("Game");
+        }
     }
 }
